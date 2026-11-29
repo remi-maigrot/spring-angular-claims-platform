@@ -1,0 +1,73 @@
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.main,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+h2 {
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0 0 16px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px 24px;
+  margin: 0;
+
+  dt {
+    color: var(--app-text-muted);
+    font-size: 13px;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-weight: 500;
+  }
+
+  &.compact {
+    margin-top: 16px;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.description {
+  margin: 20px 0 0;
+  white-space: pre-line;
+  line-height: 1.5;
+}
+
+.contract {
+  display: flex;
+  gap: 12px;
+}
+
+.contract-number {
+  font-weight: 500;
+}
+
+.muted {
+  color: var(--app-text-muted);
+  font-size: 13px;
+}

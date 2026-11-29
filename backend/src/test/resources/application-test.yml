@@ -1,3 +1,7 @@
 security:
   jwt:
     secret: +UQO8G0ojWeLXiNkIsH+UWr1c1PaIf3au+GLYc8KD6EUTLe/2KYmGVIFiMpy7dJK
+
+claims:
+  documents:
+    storage-dir: ${java.io.tmpdir}/claims-test-documents

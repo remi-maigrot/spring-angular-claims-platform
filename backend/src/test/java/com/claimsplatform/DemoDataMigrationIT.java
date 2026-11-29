@@ -34,4 +34,31 @@ class DemoDataMigrationIT {
 
         assertThat(orphans).isZero();
     }
+
+    @Test
+    void demoClaimsCoverEveryStatus() {
+        var statuses = jdbcTemplate.queryForList("select distinct status from claim", String.class);
+
+        assertThat(statuses)
+                .containsExactlyInAnyOrder(
+                        "DECLARED",
+                        "UNDER_REVIEW",
+                        "DOCUMENTS_REQUESTED",
+                        "ACCEPTED",
+                        "REJECTED",
+                        "INDEMNIFIED",
+                        "CLOSED");
+    }
+
+    @Test
+    void lastHistoryEntryOfEveryDemoClaimMatchesItsCurrentStatus() {
+        Integer inconsistent = jdbcTemplate.queryForObject("""
+                select count(*) from claim c
+                where c.status <> (select h.to_status from claim_status_change h
+                                   where h.claim_id = c.id order by h.changed_at desc, h.id desc limit 1)
+                   or c.status_changed_at <> (select max(h.changed_at) from claim_status_change h where h.claim_id = c.id)
+                """, Integer.class);
+
+        assertThat(inconsistent).isZero();
+    }
 }

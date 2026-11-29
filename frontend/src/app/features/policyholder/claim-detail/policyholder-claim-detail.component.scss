@@ -1,0 +1,31 @@
+.back {
+  margin: -8px 0 8px -12px;
+}
+
+.banner {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 16px;
+  border-radius: 8px;
+  background: #fff1d6;
+  color: #5c3c00;
+
+  p {
+    margin: 4px 0 0;
+  }
+}
+
+.reminder {
+  font-size: 13px;
+}
+
+.upload {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--app-border);
+}

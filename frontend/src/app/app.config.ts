@@ -5,11 +5,13 @@ import { ApplicationConfig, LOCALE_ID, provideZoneChangeDetection } from '@angul
 import { provideDateFnsAdapter } from '@angular/material-date-fns-adapter';
 import { MAT_DATE_LOCALE } from '@angular/material/core';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
+import { MatPaginatorIntl } from '@angular/material/paginator';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideRouter, TitleStrategy, withComponentInputBinding } from '@angular/router';
 import { fr } from 'date-fns/locale';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth/auth.interceptor';
+import { FrenchPaginatorIntl } from './core/layout/french-paginator-intl';
 import { AppTitleStrategy } from './core/layout/page-title.strategy';
 
 registerLocaleData(localeFr);
@@ -36,5 +38,6 @@ export const appConfig: ApplicationConfig = {
       useValue: { appearance: 'outline' },
     },
     { provide: TitleStrategy, useClass: AppTitleStrategy },
+    { provide: MatPaginatorIntl, useClass: FrenchPaginatorIntl },
   ],
 };

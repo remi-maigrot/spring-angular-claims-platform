@@ -1,0 +1,84 @@
+<header class="page-header">
+  <div>
+    <h1>Mes dossiers</h1>
+    <p class="page-subtitle">Vos contrats et le suivi de vos déclarations de sinistre.</p>
+  </div>
+  <a mat-flat-button routerLink="/policyholder/claims/new" data-testid="declare-claim">
+    <mat-icon>add</mat-icon>
+    Déclarer un sinistre
+  </a>
+</header>
+
+<section class="contracts" aria-label="Mes contrats">
+  @for (contract of contracts(); track contract.id) {
+    <article class="panel contract" [class.inactive]="contract.status !== 'ACTIVE'">
+      <div class="contract-head">
+        <mat-icon aria-hidden="true">{{ contract.type === 'AUTO' ? 'directions_car' : 'home' }}</mat-icon>
+        <span class="contract-type">{{ contract.type | contractTypeLabel }}</span>
+        <span class="contract-status" [class]="'contract-status status-' + contract.status">
+          {{ contract.status | contractStatusLabel }}
+        </span>
+      </div>
+      <div class="insured-object">{{ contract.insuredObject }}</div>
+      <div class="contract-meta">
+        {{ contract.contractNumber }} · couvert jusqu'au {{ contract.coverageEnd | date: 'dd/MM/yyyy' }}
+      </div>
+      <div class="contract-meta">
+        Plafond {{ contract.coverageCeiling | currency: 'EUR' : 'symbol' : '1.0-0' }} · franchise
+        {{ contract.deductible | currency: 'EUR' : 'symbol' : '1.0-0' }}
+      </div>
+    </article>
+  }
+</section>
+
+<section class="panel table-panel">
+  <h2>Mes déclarations</h2>
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  @if (page(); as result) {
+    @if (result.totalElements === 0) {
+      <p class="empty">Vous n'avez déclaré aucun sinistre.</p>
+    } @else {
+      <table mat-table [dataSource]="result.content" data-testid="claims-table">
+        <ng-container matColumnDef="reference">
+          <th mat-header-cell *matHeaderCellDef>Référence</th>
+          <td mat-cell *matCellDef="let claim">
+            <a class="reference" [routerLink]="['/policyholder/claims', claim.id]">{{ claim.reference }}</a>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="contract">
+          <th mat-header-cell *matHeaderCellDef>Contrat</th>
+          <td mat-cell *matCellDef="let claim">{{ claim.insuredObject }}</td>
+        </ng-container>
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>Nature</th>
+          <td mat-cell *matCellDef="let claim">{{ claim.type | claimTypeLabel }}</td>
+        </ng-container>
+        <ng-container matColumnDef="incidentDate">
+          <th mat-header-cell *matHeaderCellDef>Survenu le</th>
+          <td mat-cell *matCellDef="let claim">{{ claim.incidentDate | date: 'dd/MM/yyyy' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="estimatedAmount">
+          <th mat-header-cell *matHeaderCellDef class="numeric">Montant estimé</th>
+          <td mat-cell *matCellDef="let claim" class="numeric amount">
+            {{ claim.estimatedAmount | currency: 'EUR' }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Statut</th>
+          <td mat-cell *matCellDef="let claim"><app-claim-status-chip [status]="claim.status" /></td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let claim; columns: columns" class="clickable" (click)="open(claim)"></tr>
+      </table>
+      <mat-paginator
+        [length]="result.totalElements"
+        [pageIndex]="result.page"
+        [pageSize]="result.size"
+        [pageSizeOptions]="[10, 20, 50]"
+        (page)="changePage($event)"
+      />
+    }
+  }
+</section>

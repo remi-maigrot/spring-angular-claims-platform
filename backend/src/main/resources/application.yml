@@ -21,6 +21,10 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  data:
+    web:
+      pageable:
+        max-page-size: 100
 
 server:
   port: 8080
@@ -52,3 +56,5 @@ security:
 
 claims:
   business-zone: Europe/Paris
+  documents:
+    storage-dir: ${DOCUMENTS_DIR:./data/documents}

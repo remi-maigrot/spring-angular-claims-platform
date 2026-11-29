@@ -1,0 +1,122 @@
+<header class="page-header">
+  <div>
+    <h1>Déclarer un sinistre</h1>
+    <p class="page-subtitle">Votre déclaration est transmise à un gestionnaire qui reviendra vers vous.</p>
+  </div>
+</header>
+
+<form class="panel form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  @if (submitting()) {
+    <mat-progress-bar mode="indeterminate" class="progress" />
+  }
+
+  <mat-form-field>
+    <mat-label>Contrat concerné</mat-label>
+    <mat-select formControlName="contractId" data-testid="contract-select">
+      @for (contract of contracts(); track contract.id) {
+        <mat-option [value]="contract.id" [disabled]="!isDeclarable(contract)">
+          {{ contract.insuredObject }} ({{ contract.contractNumber }})
+          @if (!isDeclarable(contract)) {
+            · {{ contract.status | contractStatusLabel }}
+          }
+        </mat-option>
+      }
+    </mat-select>
+    @if (form.controls.contractId.hasError('required')) {
+      <mat-error>Choisissez le contrat concerné.</mat-error>
+    }
+  </mat-form-field>
+
+  <div class="row">
+    <mat-form-field>
+      <mat-label>Nature du sinistre</mat-label>
+      <mat-select formControlName="type" data-testid="type-select">
+        @for (type of claimTypes(); track type) {
+          <mat-option [value]="type">{{ type | claimTypeLabel }}</mat-option>
+        }
+      </mat-select>
+      @if (!selectedContract()) {
+        <mat-hint>Choisissez d'abord un contrat.</mat-hint>
+      }
+      @if (form.controls.type.hasError('required')) {
+        <mat-error>Choisissez la nature du sinistre.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Date du sinistre</mat-label>
+      <input
+        matInput
+        [matDatepicker]="picker"
+        formControlName="incidentDate"
+        [min]="minIncidentDate()"
+        [max]="maxIncidentDate()"
+        placeholder="jj/mm/aaaa"
+        data-testid="incident-date"
+      />
+      <mat-datepicker-toggle matIconSuffix [for]="picker" />
+      <mat-datepicker #picker />
+      @if (form.controls.incidentDate.hasError('required')) {
+        <mat-error>La date du sinistre est obligatoire.</mat-error>
+      } @else if (form.controls.incidentDate.hasError('matDatepickerMax')) {
+        <mat-error>La date ne peut pas être postérieure à aujourd'hui ni à la fin de couverture.</mat-error>
+      } @else if (form.controls.incidentDate.hasError('matDatepickerMin')) {
+        <mat-error>La date est antérieure au début du contrat.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Montant estimé des dommages</mat-label>
+      <input
+        matInput
+        type="number"
+        min="1"
+        step="0.01"
+        formControlName="estimatedAmount"
+        data-testid="estimated-amount"
+      />
+      <span matTextSuffix>€</span>
+      @if (form.controls.estimatedAmount.hasError('required')) {
+        <mat-error>Le montant estimé est obligatoire.</mat-error>
+      } @else if (form.controls.estimatedAmount.invalid) {
+        <mat-error>Le montant doit être compris entre 1 € et 9 999 999 €.</mat-error>
+      }
+    </mat-form-field>
+  </div>
+
+  @if (form.hasError('outsideCoverage')) {
+    <p class="form-error" role="alert">
+      La date du sinistre est hors de la période de couverture du contrat.
+    </p>
+  }
+
+  <mat-form-field>
+    <mat-label>Description des circonstances et des dommages</mat-label>
+    <textarea
+      matInput
+      formControlName="description"
+      rows="6"
+      [maxlength]="descriptionMaxLength"
+      data-testid="description"
+    ></textarea>
+    <mat-hint align="end">{{ form.controls.description.value.length }} / {{ descriptionMaxLength }}</mat-hint>
+    @if (form.controls.description.hasError('required')) {
+      <mat-error>La description est obligatoire.</mat-error>
+    } @else if (form.controls.description.hasError('minlength')) {
+      <mat-error>Décrivez le sinistre en au moins 20 caractères.</mat-error>
+    }
+  </mat-form-field>
+
+  <section class="documents">
+    <h2>Pièces justificatives</h2>
+    <p class="page-subtitle">Constat amiable, photos, devis, factures ou dépôt de plainte selon le cas.</p>
+    <app-document-picker [(files)]="files" />
+  </section>
+
+  <div class="actions">
+    <a mat-button routerLink="/policyholder">Annuler</a>
+    <button mat-flat-button type="submit" [disabled]="submitting()" data-testid="submit-claim">
+      Envoyer la déclaration
+    </button>
+  </div>
+</form>

@@ -1,0 +1,48 @@
+<a mat-button routerLink="/policyholder" class="back">
+  <mat-icon>arrow_back</mat-icon>
+  Mes dossiers
+</a>
+
+@if (claim(); as claim) {
+  <app-claim-detail-view [claim]="claim">
+    @if (documentsRequest(); as request) {
+      <div claimBanner class="banner" role="status" data-testid="documents-request">
+        <mat-icon aria-hidden="true">assignment_late</mat-icon>
+        <div>
+          <strong>Pièces complémentaires demandées le {{ request.changedAt | date: 'dd/MM/yyyy' }}</strong>
+          @if (request.comment) {
+            <p>{{ request.comment }}</p>
+          }
+          @if (claim.documentsReminderSentAt) {
+            <p class="reminder">
+              Relance envoyée le {{ claim.documentsReminderSentAt | date: 'dd/MM/yyyy' }}.
+            </p>
+          }
+        </div>
+      </div>
+    }
+    @if (canUpload()) {
+      <div claimDocumentActions class="upload">
+        <app-document-picker [(files)]="files" />
+        @if (files().length) {
+          <button
+            mat-flat-button
+            type="button"
+            (click)="upload(claim.id)"
+            [disabled]="uploading()"
+            data-testid="upload-documents"
+          >
+            Envoyer {{ files().length > 1 ? 'les pièces' : 'la pièce' }}
+          </button>
+        }
+        @if (uploading()) {
+          <mat-progress-bar mode="indeterminate" />
+        }
+      </div>
+    }
+  </app-claim-detail-view>
+} @else if (notFound()) {
+  <p class="panel">Ce dossier est introuvable.</p>
+} @else {
+  <mat-progress-bar mode="indeterminate" />
+}

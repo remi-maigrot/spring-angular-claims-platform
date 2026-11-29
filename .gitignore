@@ -17,3 +17,4 @@ frontend/test-results/
 .idea/
 *.iml
 .vscode/
+.playwright-mcp/

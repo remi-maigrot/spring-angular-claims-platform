@@ -1,0 +1,74 @@
+@let c = claim();
+<header class="page-header">
+  <div>
+    <div class="title-row">
+      <h1 data-testid="claim-reference">{{ c.reference }}</h1>
+      <app-claim-status-chip [status]="c.status" data-testid="claim-status" />
+    </div>
+    <p class="page-subtitle">
+      {{ c.type | claimTypeLabel }} · déclaré le {{ c.declaredAt | date: 'dd/MM/yyyy' }} par
+      {{ c.policyholder.fullName }}
+    </p>
+  </div>
+  <ng-content select="[claimHeaderActions]" />
+</header>
+
+<ng-content select="[claimBanner]" />
+
+<div class="layout">
+  <div class="main">
+    <section class="panel">
+      <h2>Déclaration</h2>
+      <dl class="facts">
+        <div>
+          <dt>Date du sinistre</dt>
+          <dd>{{ c.incidentDate | date: 'dd/MM/yyyy' }}</dd>
+        </div>
+        <div>
+          <dt>Montant estimé par l'assuré</dt>
+          <dd class="amount">{{ c.estimatedAmount | currency: 'EUR' }}</dd>
+        </div>
+        <div>
+          <dt>Gestionnaire</dt>
+          <dd>{{ c.assignedHandler?.fullName ?? 'Non attribué' }}</dd>
+        </div>
+      </dl>
+      <p class="description">{{ c.description }}</p>
+    </section>
+
+    <ng-content select="[claimPanels]" />
+
+    <section class="panel">
+      <h2>Pièces jointes</h2>
+      <app-claim-documents [claimId]="c.id" [documents]="c.documents" />
+      <ng-content select="[claimDocumentActions]" />
+    </section>
+  </div>
+
+  <aside class="side">
+    <section class="panel">
+      <h2>Contrat</h2>
+      <div class="contract">
+        <mat-icon aria-hidden="true">{{ c.contract.type === 'AUTO' ? 'directions_car' : 'home' }}</mat-icon>
+        <div>
+          <div class="contract-number">{{ c.contract.contractNumber }}</div>
+          <div class="muted">{{ c.contract.type | contractTypeLabel }} · {{ c.contract.insuredObject }}</div>
+        </div>
+      </div>
+      <dl class="facts compact">
+        <div>
+          <dt>Plafond d'indemnisation</dt>
+          <dd class="amount">{{ c.contract.coverageCeiling | currency: 'EUR' }}</dd>
+        </div>
+        <div>
+          <dt>Franchise</dt>
+          <dd class="amount">{{ c.contract.deductible | currency: 'EUR' }}</dd>
+        </div>
+      </dl>
+    </section>
+    <section class="panel">
+      <h2>Historique</h2>
+      <app-claim-history [history]="c.history" />
+    </section>
+  </aside>
+</div>

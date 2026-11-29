@@ -1,0 +1,87 @@
+.contracts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.contract {
+  padding: 16px;
+
+  &.inactive {
+    opacity: 0.7;
+  }
+}
+
+.contract-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--app-text-muted);
+}
+
+.contract-type {
+  flex: 1;
+  font-size: 13px;
+}
+
+.contract-status {
+  font-size: 12px;
+  font-weight: 500;
+
+  &.status-ACTIVE {
+    color: var(--app-success);
+  }
+
+  &.status-TERMINATED {
+    color: var(--app-error);
+  }
+}
+
+.insured-object {
+  margin: 8px 0 4px;
+  font-weight: 500;
+}
+
+.contract-meta {
+  font-size: 13px;
+  color: var(--app-text-muted);
+}
+
+.table-panel {
+  padding: 0;
+  overflow: hidden;
+
+  h2 {
+    font-size: 16px;
+    font-weight: 500;
+    margin: 0;
+    padding: 16px 20px;
+  }
+}
+
+table {
+  width: 100%;
+}
+
+.numeric {
+  text-align: right;
+}
+
+.clickable {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--app-background);
+  }
+}
+
+.reference {
+  color: inherit;
+  font-weight: 500;
+}
+
+.empty {
+  padding: 0 20px 20px;
+  color: var(--app-text-muted);
+}
