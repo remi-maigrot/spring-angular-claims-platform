@@ -1,0 +1,57 @@
+<h2 mat-dialog-title>{{ user ? 'Modifier le compte' : 'Nouveau compte' }}</h2>
+<form [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content>
+    <div class="grid">
+      <mat-form-field class="full">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email" data-testid="user-email" />
+        @if (form.controls.email.hasError('email')) {
+          <mat-error>Format d'email invalide.</mat-error>
+        } @else if (form.controls.email.hasError('required')) {
+          <mat-error>L'email est obligatoire.</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Prénom</mat-label>
+        <input matInput formControlName="firstName" data-testid="user-first-name" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Nom</mat-label>
+        <input matInput formControlName="lastName" data-testid="user-last-name" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Rôle</mat-label>
+        <mat-select formControlName="role">
+          @for (role of roles; track role[0]) {
+            <mat-option [value]="role[0]">{{ role[1] }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      @if (user) {
+        <mat-slide-toggle formControlName="enabled" class="toggle">Compte actif</mat-slide-toggle>
+      } @else {
+        <mat-form-field>
+          <mat-label>Mot de passe initial</mat-label>
+          <input
+            matInput
+            type="password"
+            formControlName="password"
+            autocomplete="new-password"
+            data-testid="user-password"
+          />
+          <mat-hint>12 caractères minimum, dont une lettre et un chiffre.</mat-hint>
+          @if (form.controls.password.invalid) {
+            <mat-error>12 caractères minimum, dont une lettre et un chiffre.</mat-error>
+          }
+        </mat-form-field>
+      }
+    </div>
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Annuler</button>
+    <button mat-flat-button type="submit" [disabled]="saving()" data-testid="user-save">Enregistrer</button>
+  </mat-dialog-actions>
+</form>

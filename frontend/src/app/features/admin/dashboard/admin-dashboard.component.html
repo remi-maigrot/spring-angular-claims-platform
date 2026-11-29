@@ -1,0 +1,80 @@
+<header class="page-header">
+  <div>
+    <h1>Tableau de bord</h1>
+    @if (statistics(); as stats) {
+      <p class="page-subtitle">
+        Sinistres déclarés du {{ stats.from | date: 'dd/MM/yyyy' }} au {{ stats.to | date: 'dd/MM/yyyy' }}.
+      </p>
+    }
+  </div>
+  <form class="period" [formGroup]="periodForm" (ngSubmit)="applyPeriod()">
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Période</mat-label>
+      <mat-date-range-input [rangePicker]="picker">
+        <input matStartDate formControlName="from" placeholder="Début" />
+        <input matEndDate formControlName="to" placeholder="Fin" />
+      </mat-date-range-input>
+      <mat-datepicker-toggle matIconSuffix [for]="picker" />
+      <mat-date-range-picker #picker />
+    </mat-form-field>
+    <button mat-stroked-button type="submit">Appliquer</button>
+  </form>
+</header>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (statistics(); as stats) {
+  <section class="tiles" aria-label="Indicateurs clés">
+    <article class="panel tile">
+      <span class="tile-label">Sinistres déclarés</span>
+      <span class="tile-value" data-testid="stat-total">{{ stats.totalClaims | number }}</span>
+      <span class="tile-detail">dont {{ stats.openClaims | number }} en cours</span>
+    </article>
+    <article class="panel tile">
+      <span class="tile-label">Délai moyen de traitement</span>
+      <span class="tile-value" data-testid="stat-average-days">
+        @if (stats.averageProcessingDays !== null) {
+          {{ stats.averageProcessingDays | number: '1.1-1' }} j
+        } @else {
+          –
+        }
+      </span>
+      <span class="tile-detail">de la déclaration à la décision ({{ stats.decidedClaims }} décisions)</span>
+    </article>
+    <article class="panel tile">
+      <span class="tile-label">Taux d'acceptation</span>
+      <span class="tile-value">
+        @if (stats.acceptanceRate !== null) {
+          {{ stats.acceptanceRate | percent: '1.0-0' }}
+        } @else {
+          –
+        }
+      </span>
+      <span class="tile-detail">des dossiers ayant reçu une décision</span>
+    </article>
+    <article class="panel tile">
+      <span class="tile-label">Indemnités versées</span>
+      <span class="tile-value">{{ stats.totalIndemnities | currency: 'EUR' : 'symbol' : '1.0-0' }}</span>
+      <span class="tile-detail">dossiers indemnisés ou clos</span>
+    </article>
+  </section>
+
+  <div class="charts">
+    <section class="panel">
+      <h2>Volume par statut</h2>
+      <app-bar-list [data]="byStatus()" caption="Nombre de sinistres par statut" />
+    </section>
+    <section class="panel">
+      <h2>Déclarations par mois</h2>
+      @if (byMonth().length) {
+        <app-bar-list [data]="byMonth()" caption="Nombre de déclarations par mois" />
+      } @else {
+        <p class="empty">Aucune déclaration sur la période.</p>
+      }
+      <h2 class="second">Par type de contrat</h2>
+      <app-bar-list [data]="byContractType()" caption="Nombre de sinistres par type de contrat" />
+    </section>
+  </div>
+}

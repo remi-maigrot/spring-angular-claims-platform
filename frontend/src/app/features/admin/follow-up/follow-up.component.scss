@@ -1,0 +1,67 @@
+.report {
+  margin-bottom: 20px;
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: start;
+    gap: 8px 48px;
+    margin: 0;
+  }
+
+  dt {
+    color: var(--app-text-muted);
+    font-size: 13px;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-weight: 500;
+  }
+}
+
+h2 {
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0 0 12px;
+}
+
+.table-panel {
+  padding: 0;
+  overflow: hidden;
+
+  h2 {
+    padding: 16px 20px 0;
+  }
+}
+
+table {
+  width: 100%;
+}
+
+.numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  font-weight: 500;
+  color: var(--app-success);
+
+  &.failed {
+    color: var(--app-error);
+  }
+}
+
+.muted,
+.empty {
+  color: var(--app-text-muted);
+}
+
+.empty {
+  padding: 24px;
+}
+
+.failure {
+  color: var(--app-error);
+}

@@ -237,6 +237,21 @@ public class Claim {
         transitionTo(ClaimStatus.CLOSED, handler, TransitionOrigin.USER, comment, now);
     }
 
+    public boolean isWaitingForDocumentsSince(Instant cutoff) {
+        return status == ClaimStatus.DOCUMENTS_REQUESTED && !statusChangedAt.isAfter(cutoff);
+    }
+
+    public void markDocumentsReminderSent(Instant now) {
+        if (status != ClaimStatus.DOCUMENTS_REQUESTED) {
+            throw new InvalidClaimTransitionException(status, status);
+        }
+        documentsReminderSentAt = now;
+    }
+
+    public void closeForMissingDocuments(String comment, Instant now) {
+        transitionTo(ClaimStatus.CLOSED, null, TransitionOrigin.SYSTEM, comment, now);
+    }
+
     private void clearPendingDecision() {
         if (isAwaitingSecondApproval()) {
             assessedAmount = null;

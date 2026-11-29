@@ -24,5 +24,9 @@ export const NAVIGATION: Record<Role, NavigationItem[]> = {
       exact: true,
     },
   ],
-  ADMIN: [{ label: 'Tableau de bord', icon: 'insights', path: '/admin', exact: true }],
+  ADMIN: [
+    { label: 'Tableau de bord', icon: 'insights', path: '/admin', exact: true },
+    { label: 'Utilisateurs', icon: 'group', path: '/admin/users', exact: false },
+    { label: 'Traitements', icon: 'schedule', path: '/admin/follow-up', exact: false },
+  ],
 };

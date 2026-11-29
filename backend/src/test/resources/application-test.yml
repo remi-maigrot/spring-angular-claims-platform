@@ -5,3 +5,6 @@ security:
 claims:
   documents:
     storage-dir: ${java.io.tmpdir}/claims-test-documents
+  follow-up:
+    scheduling-enabled: false
+

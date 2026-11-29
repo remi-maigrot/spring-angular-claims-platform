@@ -1,0 +1,38 @@
+.filters {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 16px 20px 0;
+
+  mat-form-field {
+    width: 260px;
+  }
+}
+
+.table-panel {
+  padding: 0;
+  overflow: hidden;
+}
+
+table {
+  width: 100%;
+}
+
+.state {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--app-success);
+
+  &.disabled {
+    color: var(--app-text-muted);
+  }
+}
+
+.actions {
+  text-align: right;
+}
+
+.empty {
+  padding: 24px;
+  color: var(--app-text-muted);
+}

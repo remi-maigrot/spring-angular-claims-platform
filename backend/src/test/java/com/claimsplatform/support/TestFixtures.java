@@ -17,6 +17,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.springframework.boot.test.context.TestComponent;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @TestComponent
 public class TestFixtures {
@@ -31,6 +32,7 @@ public class TestFixtures {
     private final JwtTokenService tokenService;
     private final InsuranceContractRepository contractRepository;
     private final ClaimRepository claimRepository;
+    private final TransactionTemplate transactionTemplate;
 
     public TestFixtures(
             JdbcTemplate jdbcTemplate,
@@ -38,13 +40,15 @@ public class TestFixtures {
             PasswordEncoder passwordEncoder,
             JwtTokenService tokenService,
             InsuranceContractRepository contractRepository,
-            ClaimRepository claimRepository) {
+            ClaimRepository claimRepository,
+            TransactionTemplate transactionTemplate) {
         this.jdbcTemplate = jdbcTemplate;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.tokenService = tokenService;
         this.contractRepository = contractRepository;
         this.claimRepository = claimRepository;
+        this.transactionTemplate = transactionTemplate;
     }
 
     public void deleteAll() {
@@ -110,5 +114,31 @@ public class TestFixtures {
                 new BigDecimal("1500.00"),
                 contract.getHolder(),
                 Instant.now()));
+    }
+
+    /** Claim whose documents were requested {@code daysAgo} days ago by {@code handler}. */
+    public Claim claimWaitingForDocuments(InsuranceContract contract, AppUser handler, int daysAgo) {
+        long claimId = declaredClaim(contract).getId();
+        Claim claim = transactionTemplate.execute(status -> {
+            Claim managed = claimRepository.findWithContractById(claimId).orElseThrow();
+            managed.assignTo(handler, Instant.now());
+            managed.requestDocuments(handler, "Merci de transmettre le constat amiable.", Instant.now());
+            return managed;
+        });
+        backdateStatusChange(claimId, daysAgo);
+        return claim;
+    }
+
+    public void backdateStatusChange(long claimId, int daysAgo) {
+        jdbcTemplate.update(
+                "update claim set status_changed_at = now() - make_interval(days => ?) where id = ?", daysAgo, claimId);
+    }
+
+    public Claim reload(long claimId) {
+        return claimRepository.findWithContractById(claimId).orElseThrow();
+    }
+
+    public JdbcTemplate jdbc() {
+        return jdbcTemplate;
     }
 }

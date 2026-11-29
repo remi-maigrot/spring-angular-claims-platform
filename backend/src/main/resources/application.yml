@@ -21,6 +21,11 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  batch:
+    job:
+      enabled: false
+    jdbc:
+      initialize-schema: never
   data:
     web:
       pageable:
@@ -60,3 +65,8 @@ claims:
     storage-dir: ${DOCUMENTS_DIR:./data/documents}
   approval:
     second-approval-threshold: ${CLAIMS_SECOND_APPROVAL_THRESHOLD:10000.00}
+  follow-up:
+    reminder-delay: 15d
+    closure-delay: 30d
+    cron: ${CLAIMS_FOLLOW_UP_CRON:0 0 2 * * *}
+    scheduling-enabled: ${CLAIMS_FOLLOW_UP_SCHEDULING_ENABLED:true}
