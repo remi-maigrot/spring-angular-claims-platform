@@ -1,0 +1,3 @@
+security:
+  jwt:
+    secret: +UQO8G0ojWeLXiNkIsH+UWr1c1PaIf3au+GLYc8KD6EUTLe/2KYmGVIFiMpy7dJK

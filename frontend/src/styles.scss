@@ -1,10 +1,86 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+
+@include mat.core();
+
+$theme: mat.define-theme(
+  (
+    color: (
+      theme-type: light,
+      primary: mat.$azure-palette,
+      tertiary: mat.$blue-palette,
+    ),
+    typography: (
+      brand-family: 'Roboto',
+      plain-family: 'Roboto',
+    ),
+    density: (
+      scale: -1,
+    ),
+  )
+);
+
+:root {
+  --app-primary-dark: #17324d;
+  --app-background: #f4f6f9;
+  --app-surface: #ffffff;
+  --app-border: #dde3ea;
+  --app-text-muted: #5b6573;
+  --app-error: #b3261e;
+  --app-success: #1e7a46;
+  --app-warning: #8a5a00;
+}
+
+html {
+  @include mat.all-component-themes($theme);
+}
 
 html,
 body {
   height: 100%;
 }
+
 body {
   margin: 0;
   font-family: Roboto, 'Helvetica Neue', sans-serif;
+  background: var(--app-background);
+  color: #1b1f24;
+}
+
+h1 {
+  font-size: 24px;
+  font-weight: 500;
+  margin: 0 0 4px;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.page-subtitle {
+  color: var(--app-text-muted);
+  margin: 0;
+}
+
+.panel {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.snack-success {
+  --mdc-snackbar-container-color: var(--app-success);
+}
+
+.snack-error {
+  --mdc-snackbar-container-color: var(--app-error);
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }

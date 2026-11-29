@@ -14,6 +14,13 @@ spring:
         jdbc.time_zone: UTC
   flyway:
     locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+  mvc:
+    problemdetails:
+      enabled: true
 
 server:
   port: 8080
@@ -36,3 +43,12 @@ springdoc:
     path: /swagger-ui.html
   api-docs:
     path: /v3/api-docs
+
+security:
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: claims-platform
+    ttl: 1h
+
+claims:
+  business-zone: Europe/Paris
