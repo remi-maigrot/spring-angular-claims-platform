@@ -5,6 +5,19 @@
 
 @if (claim(); as claim) {
   <app-claim-detail-view [claim]="claim">
+    @if (canSubmit()) {
+      <div claimHeaderActions>
+        <button mat-flat-button (click)="submitDocuments(claim.id)" data-testid="submit-documents">
+          <mat-icon>send</mat-icon>
+          Transmettre ma réponse
+        </button>
+      </div>
+    }
+    @if (hasDecision()) {
+      <section claimPanels class="panel">
+        <app-claim-decision [claim]="claim" />
+      </section>
+    }
     @if (documentsRequest(); as request) {
       <div claimBanner class="banner" role="status" data-testid="documents-request">
         <mat-icon aria-hidden="true">assignment_late</mat-icon>

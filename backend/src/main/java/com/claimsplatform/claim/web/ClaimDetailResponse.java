@@ -25,9 +25,18 @@ public record ClaimDetailResponse(
         ContractInfo contract,
         UserReference policyholder,
         UserReference assignedHandler,
+        Decision decision,
         List<StatusChangeResponse> history,
         List<DocumentResponse> documents,
         Set<ClaimAction> allowedActions) {
+
+    /** Amounts set by the handler; the indemnity is the assessed damage net of deductible, capped by the ceiling. */
+    public record Decision(
+            BigDecimal assessedAmount,
+            BigDecimal indemnityAmount,
+            UserReference approvalRequestedBy,
+            Instant approvalRequestedAt,
+            BigDecimal secondApprovalThreshold) {}
 
     public record ContractInfo(
             Long id,

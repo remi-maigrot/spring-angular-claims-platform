@@ -1,0 +1,121 @@
+<header class="page-header">
+  <div>
+    <h1>File des sinistres</h1>
+    <p class="page-subtitle">Dossiers à instruire, du plus ancien au plus récent.</p>
+  </div>
+</header>
+
+<form class="panel filters" [formGroup]="filters" aria-label="Filtres">
+  <mat-form-field class="reference">
+    <mat-label>Référence</mat-label>
+    <input matInput formControlName="reference" placeholder="SIN-2026-…" data-testid="filter-reference" />
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Statuts</mat-label>
+    <mat-select formControlName="status" multiple data-testid="filter-status">
+      @for (status of statuses; track status) {
+        <mat-option [value]="status">{{ statusLabels[status] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Type de contrat</mat-label>
+    <mat-select formControlName="contractType">
+      <mat-option [value]="null">Tous</mat-option>
+      @for (type of contractTypes; track type[0]) {
+        <mat-option [value]="type[0]">{{ type[1] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-button-toggle-group formControlName="assignment" aria-label="Attribution" class="assignment">
+    <mat-button-toggle value="ALL">Tous</mat-button-toggle>
+    <mat-button-toggle value="UNASSIGNED" data-testid="filter-unassigned">Non attribués</mat-button-toggle>
+    <mat-button-toggle value="MINE" data-testid="filter-mine">Mes dossiers</mat-button-toggle>
+  </mat-button-toggle-group>
+  <button mat-button type="button" (click)="resetFilters()">Réinitialiser</button>
+</form>
+
+<section class="panel table-panel">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  @if (page(); as result) {
+    <table
+      mat-table
+      [dataSource]="result.content"
+      matSort
+      matSortActive="declaredAt"
+      matSortDirection="asc"
+      (matSortChange)="changeSort($event)"
+      data-testid="queue-table"
+    >
+      <ng-container matColumnDef="reference">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Référence</th>
+        <td mat-cell *matCellDef="let claim">
+          <a class="reference" [routerLink]="['/handler/claims', claim.id]">{{ claim.reference }}</a>
+          @if (claim.awaitingSecondApproval) {
+            <mat-icon
+              class="approval"
+              matTooltip="Acceptation en attente de validation"
+              aria-label="Validation en attente"
+            >
+              hourglass_top
+            </mat-icon>
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="policyholder">
+        <th mat-header-cell *matHeaderCellDef>Assuré</th>
+        <td mat-cell *matCellDef="let claim">
+          <div>{{ claim.policyholder.fullName }}</div>
+          <div class="muted">{{ claim.contractNumber }}</div>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="type">
+        <th mat-header-cell *matHeaderCellDef>Nature</th>
+        <td mat-cell *matCellDef="let claim">{{ claim.type | claimTypeLabel }}</td>
+      </ng-container>
+      <ng-container matColumnDef="declaredAt">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Déclaré le</th>
+        <td mat-cell *matCellDef="let claim">{{ claim.declaredAt | date: 'dd/MM/yyyy' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="estimatedAmount">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="numeric">
+          Estimation
+        </th>
+        <td mat-cell *matCellDef="let claim" class="numeric amount">
+          {{ claim.estimatedAmount | currency: 'EUR' }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="assignedHandler">
+        <th mat-header-cell *matHeaderCellDef>Gestionnaire</th>
+        <td mat-cell *matCellDef="let claim">
+          @if (claim.assignedHandler) {
+            {{ claim.assignedHandler.fullName }}
+          } @else {
+            <span class="muted">Non attribué</span>
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Statut</th>
+        <td mat-cell *matCellDef="let claim"><app-claim-status-chip [status]="claim.status" /></td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let claim; columns: columns" class="clickable" (click)="open(claim)"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell empty" [attr.colspan]="columns.length">
+          Aucun dossier ne correspond à ces critères.
+        </td>
+      </tr>
+    </table>
+    <mat-paginator
+      [length]="result.totalElements"
+      [pageIndex]="result.page"
+      [pageSize]="result.size"
+      [pageSizeOptions]="[10, 20, 50]"
+      (page)="changePage($event)"
+    />
+  }
+</section>

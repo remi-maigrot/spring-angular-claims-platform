@@ -16,6 +16,7 @@ public interface ClaimMapper {
     @Mapping(target = "contractType", source = "contract.type")
     @Mapping(target = "insuredObject", source = "contract.insuredObject")
     @Mapping(target = "policyholder", source = "contract.holder")
+    @Mapping(target = "awaitingSecondApproval", expression = "java(claim.isAwaitingSecondApproval())")
     ClaimSummaryResponse toSummary(Claim claim);
 
     @Mapping(target = "id", source = "claim.id")
@@ -31,11 +32,29 @@ public interface ClaimMapper {
     @Mapping(target = "contract", source = "claim.contract")
     @Mapping(target = "policyholder", source = "claim.contract.holder")
     @Mapping(target = "assignedHandler", source = "claim.assignedHandler")
+    @Mapping(target = "decision", expression = "java(toDecision(details))")
     ClaimDetailResponse toDetail(ClaimDetails details);
 
     StatusChangeResponse toResponse(ClaimStatusChange change);
 
     DocumentResponse toResponse(ClaimDocument document);
+
+    default ClaimDetailResponse.Decision toDecision(ClaimDetails details) {
+        Claim claim = details.claim();
+        if (!details.internalView() && claim.isAwaitingSecondApproval()) {
+            return new ClaimDetailResponse.Decision(null, null, null, null, null);
+        }
+        if (!details.internalView()) {
+            return new ClaimDetailResponse.Decision(
+                    claim.getAssessedAmount(), claim.getIndemnityAmount(), null, null, null);
+        }
+        return new ClaimDetailResponse.Decision(
+                claim.getAssessedAmount(),
+                claim.getIndemnityAmount(),
+                toReference(claim.getApprovalRequestedBy()),
+                claim.getApprovalRequestedAt(),
+                details.secondApprovalThreshold());
+    }
 
     default UserReference toReference(AppUser user) {
         return user == null ? null : new UserReference(user.getId(), user.fullName());

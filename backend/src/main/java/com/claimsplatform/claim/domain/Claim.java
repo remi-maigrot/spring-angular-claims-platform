@@ -1,6 +1,8 @@
 package com.claimsplatform.claim.domain;
 
 import com.claimsplatform.common.error.BusinessRuleException;
+import com.claimsplatform.common.error.ConflictException;
+import com.claimsplatform.common.error.ForbiddenOperationException;
 import com.claimsplatform.contract.domain.InsuranceContract;
 import com.claimsplatform.user.domain.AppUser;
 import jakarta.persistence.CascadeType;
@@ -62,6 +64,19 @@ public class Claim {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assigned_handler_id")
     private AppUser assignedHandler;
+
+    @Column(name = "assessed_amount")
+    private BigDecimal assessedAmount;
+
+    @Column(name = "indemnity_amount")
+    private BigDecimal indemnityAmount;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "approval_requested_by_id")
+    private AppUser approvalRequestedBy;
+
+    @Column(name = "approval_requested_at")
+    private Instant approvalRequestedAt;
 
     @Column(name = "declared_at", nullable = false, updatable = false)
     private Instant declaredAt;
@@ -140,6 +155,105 @@ public class Claim {
         return contract.isHeldBy(userId);
     }
 
+    public boolean isAssignedTo(long userId) {
+        return assignedHandler != null && assignedHandler.getId() == userId;
+    }
+
+    public boolean isAwaitingSecondApproval() {
+        return approvalRequestedBy != null;
+    }
+
+    public void assignTo(AppUser handler, Instant now) {
+        if (assignedHandler != null) {
+            throw new ConflictException(
+                    "ALREADY_ASSIGNED", "Ce dossier est déjà attribué à " + assignedHandler.fullName() + ".");
+        }
+        transitionTo(ClaimStatus.UNDER_REVIEW, handler, TransitionOrigin.USER, null, now);
+        assignedHandler = handler;
+    }
+
+    public void requestDocuments(AppUser handler, String comment, Instant now) {
+        transitionTo(ClaimStatus.DOCUMENTS_REQUESTED, handler, TransitionOrigin.USER, comment, now);
+        clearPendingDecision();
+        documentsReminderSentAt = null;
+    }
+
+    /** The policyholder answers a request: at least one document must have been added since the request. */
+    public void submitRequestedDocuments(AppUser policyholder, String comment, Instant now) {
+        if (status == ClaimStatus.DOCUMENTS_REQUESTED
+                && documents.stream().noneMatch(d -> d.getUploadedAt().isAfter(statusChangedAt))) {
+            throw new BusinessRuleException(
+                    "NO_NEW_DOCUMENT", "Ajoutez au moins une pièce avant de transmettre votre réponse.");
+        }
+        transitionTo(ClaimStatus.UNDER_REVIEW, policyholder, TransitionOrigin.USER, comment, now);
+    }
+
+    /**
+     * Accepts the claim, or parks the decision until a second handler approves it when the indemnity exceeds
+     * the threshold. The claim stays under review meanwhile, so the regular life cycle is unchanged.
+     */
+    public AcceptanceOutcome accept(
+            AppUser handler, BigDecimal assessed, String comment, BigDecimal approvalThreshold, Instant now) {
+        if (!status.canTransitionTo(ClaimStatus.ACCEPTED, TransitionOrigin.USER)) {
+            throw new InvalidClaimTransitionException(status, ClaimStatus.ACCEPTED);
+        }
+        BigDecimal indemnity = IndemnityCalculator.indemnity(assessed, contract);
+        assessedAmount = assessed;
+        indemnityAmount = indemnity;
+        if (indemnity.compareTo(approvalThreshold) > 0) {
+            approvalRequestedBy = handler;
+            approvalRequestedAt = now;
+            return AcceptanceOutcome.PENDING_SECOND_APPROVAL;
+        }
+        clearApprovalRequest();
+        transitionTo(ClaimStatus.ACCEPTED, handler, TransitionOrigin.USER, comment, now);
+        return AcceptanceOutcome.ACCEPTED;
+    }
+
+    public void approveAcceptance(AppUser approver, String comment, Instant now) {
+        if (!isAwaitingSecondApproval()) {
+            throw new ConflictException("NO_PENDING_APPROVAL", "Aucune acceptation n'est en attente de validation.");
+        }
+        if (approvalRequestedBy.getId().equals(approver.getId())) {
+            throw new ForbiddenOperationException(
+                    "SAME_HANDLER_APPROVAL",
+                    "La validation doit être faite par un autre gestionnaire que l'auteur de la proposition.");
+        }
+        String trace = "Acceptation validée en second regard, proposée par " + approvalRequestedBy.fullName() + ".";
+        transitionTo(ClaimStatus.ACCEPTED, approver, TransitionOrigin.USER, join(trace, comment), now);
+        clearApprovalRequest();
+    }
+
+    public void reject(AppUser handler, String comment, Instant now) {
+        transitionTo(ClaimStatus.REJECTED, handler, TransitionOrigin.USER, comment, now);
+        clearPendingDecision();
+    }
+
+    public void markIndemnified(AppUser handler, String comment, Instant now) {
+        transitionTo(ClaimStatus.INDEMNIFIED, handler, TransitionOrigin.USER, comment, now);
+    }
+
+    public void close(AppUser handler, String comment, Instant now) {
+        transitionTo(ClaimStatus.CLOSED, handler, TransitionOrigin.USER, comment, now);
+    }
+
+    private void clearPendingDecision() {
+        if (isAwaitingSecondApproval()) {
+            assessedAmount = null;
+            indemnityAmount = null;
+            clearApprovalRequest();
+        }
+    }
+
+    private void clearApprovalRequest() {
+        approvalRequestedBy = null;
+        approvalRequestedAt = null;
+    }
+
+    private static String join(String trace, String comment) {
+        return comment == null || comment.isBlank() ? trace : trace + " " + comment;
+    }
+
     void transitionTo(ClaimStatus target, AppUser actor, TransitionOrigin origin, String comment, Instant now) {
         if (!status.canTransitionTo(target, origin)) {
             throw new InvalidClaimTransitionException(status, target);
@@ -183,6 +297,22 @@ public class Claim {
 
     public AppUser getAssignedHandler() {
         return assignedHandler;
+    }
+
+    public BigDecimal getAssessedAmount() {
+        return assessedAmount;
+    }
+
+    public BigDecimal getIndemnityAmount() {
+        return indemnityAmount;
+    }
+
+    public AppUser getApprovalRequestedBy() {
+        return approvalRequestedBy;
+    }
+
+    public Instant getApprovalRequestedAt() {
+        return approvalRequestedAt;
     }
 
     public Instant getDeclaredAt() {

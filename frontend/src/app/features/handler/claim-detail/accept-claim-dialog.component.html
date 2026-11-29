@@ -1,0 +1,57 @@
+<h2 mat-dialog-title>Accepter le sinistre</h2>
+<form [formGroup]="form" (ngSubmit)="confirm()">
+  <mat-dialog-content>
+    <p class="hint">Montant estimé par l'assuré : {{ data.estimatedAmount | currency: 'EUR' }}</p>
+    <mat-form-field class="full-width">
+      <mat-label>Montant des dommages retenu</mat-label>
+      <input
+        matInput
+        type="number"
+        min="0"
+        step="0.01"
+        formControlName="assessedAmount"
+        data-testid="assessed-amount"
+      />
+      <span matTextSuffix>€</span>
+      @if (form.controls.assessedAmount.invalid) {
+        <mat-error>Saisissez un montant positif.</mat-error>
+      }
+    </mat-form-field>
+
+    <dl class="computation" aria-live="polite">
+      <div>
+        <dt>Franchise du contrat</dt>
+        <dd class="amount">− {{ data.deductible | currency: 'EUR' }}</dd>
+      </div>
+      <div>
+        <dt>Plafond du contrat</dt>
+        <dd class="amount">{{ data.ceiling | currency: 'EUR' }}</dd>
+      </div>
+      <div class="total">
+        <dt>Indemnité versée</dt>
+        <dd class="amount" data-testid="indemnity-preview">{{ indemnity() ?? 0 | currency: 'EUR' }}</dd>
+      </div>
+    </dl>
+    @if (capped()) {
+      <p class="note">L'indemnité est limitée par le plafond du contrat.</p>
+    }
+    @if (needsSecondApproval()) {
+      <p class="warning" role="status" data-testid="second-approval-warning">
+        <mat-icon inline aria-hidden="true">group</mat-icon>
+        Au-delà de {{ data.threshold | currency: 'EUR' : 'symbol' : '1.0-0' }}, l'acceptation doit être
+        validée par un second gestionnaire. Le dossier restera en instruction jusqu'à cette validation.
+      </p>
+    }
+
+    <mat-form-field class="full-width">
+      <mat-label>Commentaire (facultatif)</mat-label>
+      <textarea matInput formControlName="comment" rows="3" maxlength="1000"></textarea>
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Annuler</button>
+    <button mat-flat-button type="submit" data-testid="dialog-confirm">
+      {{ needsSecondApproval() ? 'Soumettre à validation' : 'Accepter' }}
+    </button>
+  </mat-dialog-actions>
+</form>

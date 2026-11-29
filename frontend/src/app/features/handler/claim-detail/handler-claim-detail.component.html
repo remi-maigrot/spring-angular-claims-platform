@@ -1,0 +1,91 @@
+<a mat-button routerLink="/handler" class="back">
+  <mat-icon>arrow_back</mat-icon>
+  File des sinistres
+</a>
+@if (busy()) {
+  <mat-progress-bar mode="indeterminate" class="busy" />
+}
+
+@if (claim(); as claim) {
+  <app-claim-detail-view [claim]="claim">
+    <div claimHeaderActions class="actions">
+      @if (can().has('ASSIGN')) {
+        <button mat-flat-button (click)="assign(claim)" [disabled]="busy()" data-testid="action-assign">
+          <mat-icon>assignment_ind</mat-icon>
+          Prendre en charge
+        </button>
+      }
+      @if (can().has('APPROVE_ACCEPTANCE')) {
+        <button
+          mat-flat-button
+          (click)="withComment(claim, 'APPROVE_ACCEPTANCE')"
+          [disabled]="busy()"
+          data-testid="action-approve"
+        >
+          <mat-icon>verified</mat-icon>
+          Valider l'acceptation
+        </button>
+      }
+      @if (can().has('REQUEST_DOCUMENTS')) {
+        <button
+          mat-stroked-button
+          (click)="withComment(claim, 'REQUEST_DOCUMENTS')"
+          [disabled]="busy()"
+          data-testid="action-request-documents"
+        >
+          <mat-icon>post_add</mat-icon>
+          Demander des pièces
+        </button>
+      }
+      @if (can().has('REJECT')) {
+        <button
+          mat-stroked-button
+          class="danger"
+          (click)="withComment(claim, 'REJECT')"
+          [disabled]="busy()"
+          data-testid="action-reject"
+        >
+          <mat-icon>block</mat-icon>
+          Refuser
+        </button>
+      }
+      @if (can().has('ACCEPT')) {
+        <button mat-flat-button (click)="accept(claim)" [disabled]="busy()" data-testid="action-accept">
+          <mat-icon>check_circle</mat-icon>
+          {{ claim.decision.approvalRequestedBy ? 'Modifier la proposition' : 'Accepter' }}
+        </button>
+      }
+      @if (can().has('MARK_INDEMNIFIED')) {
+        <button
+          mat-flat-button
+          (click)="withComment(claim, 'MARK_INDEMNIFIED')"
+          [disabled]="busy()"
+          data-testid="action-indemnify"
+        >
+          <mat-icon>payments</mat-icon>
+          Indemnité versée
+        </button>
+      }
+      @if (can().has('CLOSE')) {
+        <button
+          mat-flat-button
+          (click)="withComment(claim, 'CLOSE')"
+          [disabled]="busy()"
+          data-testid="action-close"
+        >
+          <mat-icon>archive</mat-icon>
+          Clore le dossier
+        </button>
+      }
+    </div>
+    @if (hasDecision()) {
+      <section claimPanels class="panel">
+        <app-claim-decision [claim]="claim" />
+      </section>
+    }
+  </app-claim-detail-view>
+} @else if (notFound()) {
+  <p class="panel">Ce dossier est introuvable.</p>
+} @else {
+  <mat-progress-bar mode="indeterminate" />
+}

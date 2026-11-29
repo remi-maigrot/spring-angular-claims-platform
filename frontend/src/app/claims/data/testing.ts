@@ -39,6 +39,13 @@ export function claimDetail(overrides: Partial<ClaimDetail> = {}): ClaimDetail {
     },
     policyholder: { id: 5, fullName: 'Claire Dubois' },
     assignedHandler: { id: 2, fullName: 'Julien Mercier' },
+    decision: {
+      assessedAmount: null,
+      indemnityAmount: null,
+      approvalRequestedBy: null,
+      approvalRequestedAt: null,
+      secondApprovalThreshold: 10000,
+    },
     history: [
       {
         fromStatus: null,

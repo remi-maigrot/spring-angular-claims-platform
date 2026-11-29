@@ -21,4 +21,6 @@ public record ClaimSummaryResponse(
         Instant declaredAt,
         Instant statusChangedAt,
         BigDecimal estimatedAmount,
+        BigDecimal indemnityAmount,
+        boolean awaitingSecondApproval,
         UserReference assignedHandler) {}

@@ -11,7 +11,16 @@ export type ClaimType =
   | 'WATER_DAMAGE'
   | 'BURGLARY'
   | 'STORM';
-export type ClaimAction = 'UPLOAD_DOCUMENTS';
+export type ClaimAction =
+  | 'UPLOAD_DOCUMENTS'
+  | 'SUBMIT_DOCUMENTS'
+  | 'ASSIGN'
+  | 'REQUEST_DOCUMENTS'
+  | 'ACCEPT'
+  | 'APPROVE_ACCEPTANCE'
+  | 'REJECT'
+  | 'MARK_INDEMNIFIED'
+  | 'CLOSE';
 export type TransitionOrigin = 'USER' | 'SYSTEM';
 
 export interface UserReference {
@@ -46,6 +55,8 @@ export interface ClaimSummary {
   declaredAt: string;
   statusChangedAt: string;
   estimatedAmount: number;
+  indemnityAmount: number | null;
+  awaitingSecondApproval: boolean;
   assignedHandler: UserReference | null;
 }
 
@@ -88,10 +99,28 @@ export interface ClaimDetail {
   };
   policyholder: UserReference;
   assignedHandler: UserReference | null;
+  decision: ClaimDecision;
   history: StatusChange[];
   documents: ClaimDocument[];
   allowedActions: ClaimAction[];
 }
+
+export interface ClaimDecision {
+  assessedAmount: number | null;
+  indemnityAmount: number | null;
+  approvalRequestedBy: UserReference | null;
+  approvalRequestedAt: string | null;
+  secondApprovalThreshold: number;
+}
+
+export type ClaimCommand =
+  | 'assignment'
+  | 'documents-request'
+  | 'documents-submission'
+  | 'acceptance/approval'
+  | 'rejection'
+  | 'indemnification'
+  | 'closure';
 
 export interface DeclareClaimRequest {
   contractId: number;

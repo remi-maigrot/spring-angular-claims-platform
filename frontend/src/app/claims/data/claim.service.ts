@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Page } from '../../core/api/page';
 import {
+  ClaimCommand,
   ClaimDetail,
   ClaimDocument,
   ClaimQuery,
@@ -46,6 +47,17 @@ export class ClaimService {
 
   downloadDocument(claimId: number, documentId: number): Observable<Blob> {
     return this.http.get(`/api/claims/${claimId}/documents/${documentId}/content`, { responseType: 'blob' });
+  }
+
+  execute(claimId: number, command: ClaimCommand, comment?: string): Observable<ClaimDetail> {
+    return this.http.post<ClaimDetail>(`/api/claims/${claimId}/${command}`, { comment: comment || null });
+  }
+
+  accept(claimId: number, assessedAmount: number, comment?: string): Observable<ClaimDetail> {
+    return this.http.post<ClaimDetail>(`/api/claims/${claimId}/acceptance`, {
+      assessedAmount,
+      comment: comment || null,
+    });
   }
 
   myContracts(): Observable<Contract[]> {

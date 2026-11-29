@@ -58,3 +58,5 @@ claims:
   business-zone: Europe/Paris
   documents:
     storage-dir: ${DOCUMENTS_DIR:./data/documents}
+  approval:
+    second-approval-threshold: ${CLAIMS_SECOND_APPROVAL_THRESHOLD:10000.00}

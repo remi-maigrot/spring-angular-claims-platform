@@ -1,11 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideDateFnsAdapter } from '@angular/material-date-fns-adapter';
-import { MAT_DATE_LOCALE } from '@angular/material/core';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
 import { subDays } from 'date-fns';
-import { fr } from 'date-fns/locale';
 import { of } from 'rxjs';
+import { provideFrenchLocale } from '../../../core/locale';
 import { NotificationService } from '../../../core/notification/notification.service';
 import { ClaimService } from '../../../claims/data/claim.service';
 import { claimDetail, contract } from '../../../claims/data/testing';
@@ -48,8 +46,7 @@ describe('DeclareClaimComponent', () => {
       providers: [
         provideRouter([]),
         provideNoopAnimations(),
-        provideDateFnsAdapter(),
-        { provide: MAT_DATE_LOCALE, useValue: fr },
+        provideFrenchLocale(),
         { provide: ClaimService, useValue: claims },
         {
           provide: NotificationService,

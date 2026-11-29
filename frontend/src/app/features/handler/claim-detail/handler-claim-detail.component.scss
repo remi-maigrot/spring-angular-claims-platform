@@ -1,0 +1,22 @@
+.back {
+  margin: -8px 0 8px -12px;
+}
+
+.busy {
+  position: fixed;
+  top: 64px;
+  left: 0;
+  right: 0;
+  z-index: 20;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.danger {
+  color: var(--app-error);
+}

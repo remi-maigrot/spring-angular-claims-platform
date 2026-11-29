@@ -23,6 +23,7 @@ public class ClaimQueryService {
     private final ClaimDocumentRepository documentRepository;
     private final ClaimAccessService accessService;
     private final ClaimActionPolicy actionPolicy;
+    private final ClaimWorkflowProperties workflowProperties;
     private final Clock clock;
 
     public ClaimQueryService(
@@ -31,12 +32,14 @@ public class ClaimQueryService {
             ClaimDocumentRepository documentRepository,
             ClaimAccessService accessService,
             ClaimActionPolicy actionPolicy,
+            ClaimWorkflowProperties workflowProperties,
             Clock clock) {
         this.claimRepository = claimRepository;
         this.statusChangeRepository = statusChangeRepository;
         this.documentRepository = documentRepository;
         this.accessService = accessService;
         this.actionPolicy = actionPolicy;
+        this.workflowProperties = workflowProperties;
         this.clock = clock;
     }
 
@@ -51,7 +54,9 @@ public class ClaimQueryService {
                 claim,
                 statusChangeRepository.findByClaimIdOrderByChangedAtAscIdAsc(claimId),
                 documentRepository.findByClaimIdOrderByUploadedAtAscIdAsc(claimId),
-                actionPolicy.allowedActions(claim, user));
+                actionPolicy.allowedActions(claim, user),
+                workflowProperties.secondApprovalThreshold(),
+                user.is(Role.CLAIMS_HANDLER));
     }
 
     private static ClaimSearchCriteria restrictToHolder(ClaimSearchCriteria criteria, long holderId) {
