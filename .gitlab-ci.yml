@@ -63,6 +63,6 @@ docker-images:
   variables:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
-    DB_PASSWORD: ci-only
   script:
+    - cp .env.example .env
     - docker compose build

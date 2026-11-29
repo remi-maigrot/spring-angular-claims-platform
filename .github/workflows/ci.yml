@@ -60,6 +60,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build images
-        run: docker compose build
-        env:
-          DB_PASSWORD: ci-only
+        run: |
+          cp .env.example .env
+          docker compose build
