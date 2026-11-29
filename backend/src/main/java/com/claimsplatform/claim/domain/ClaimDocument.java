@@ -66,10 +66,6 @@ public class ClaimDocument {
         return id;
     }
 
-    public Claim getClaim() {
-        return claim;
-    }
-
     public String getFileName() {
         return fileName;
     }

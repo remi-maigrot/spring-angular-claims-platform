@@ -39,6 +39,30 @@ public interface ClaimMapper {
 
     DocumentResponse toResponse(ClaimDocument document);
 
+    /** Same rule as the detail: a policyholder does not see an acceptance that is still awaiting approval. */
+    default ClaimSummaryResponse toSummary(Claim claim, boolean internalView) {
+        ClaimSummaryResponse summary = toSummary(claim);
+        if (internalView || !claim.isAwaitingSecondApproval()) {
+            return summary;
+        }
+        return new ClaimSummaryResponse(
+                summary.id(),
+                summary.reference(),
+                summary.status(),
+                summary.type(),
+                summary.contractNumber(),
+                summary.contractType(),
+                summary.insuredObject(),
+                summary.policyholder(),
+                summary.incidentDate(),
+                summary.declaredAt(),
+                summary.statusChangedAt(),
+                summary.estimatedAmount(),
+                null,
+                false,
+                summary.assignedHandler());
+    }
+
     default ClaimDetailResponse.Decision toDecision(ClaimDetails details) {
         Claim claim = details.claim();
         if (!details.internalView() && claim.isAwaitingSecondApproval()) {

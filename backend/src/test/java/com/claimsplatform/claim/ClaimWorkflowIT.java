@@ -103,6 +103,12 @@ class ClaimWorkflowIT extends AbstractIntegrationTest {
                         .header(HttpHeaders.AUTHORIZATION, fixtures.bearer(holder)))
                 .andExpect(jsonPath("$.decision.indemnityAmount").doesNotExist())
                 .andExpect(jsonPath("$.decision.approvalRequestedBy").doesNotExist());
+        mockMvc.perform(get("/api/claims").header(HttpHeaders.AUTHORIZATION, fixtures.bearer(holder)))
+                .andExpect(jsonPath("$.content[0].indemnityAmount").doesNotExist())
+                .andExpect(jsonPath("$.content[0].awaitingSecondApproval").value(false));
+        mockMvc.perform(get("/api/claims").header(HttpHeaders.AUTHORIZATION, fixtures.bearer(sophie)))
+                .andExpect(jsonPath("$.content[0].indemnityAmount").value(15000.00))
+                .andExpect(jsonPath("$.content[0].awaitingSecondApproval").value(true));
         command(julien, "acceptance/approval", "{}")
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("SAME_HANDLER_APPROVAL"));

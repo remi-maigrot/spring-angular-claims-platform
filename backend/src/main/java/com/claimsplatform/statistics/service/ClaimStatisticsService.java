@@ -23,7 +23,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class ClaimStatisticsService {
 
-    private static final Set<ClaimStatus> CLOSED_STATUSES = EnumSet.of(ClaimStatus.REJECTED, ClaimStatus.CLOSED);
+    // A claim is still open while a decision or a payment is pending; rejected and paid files only await archiving.
+    private static final Set<ClaimStatus> SETTLED_STATUSES =
+            EnumSet.of(ClaimStatus.REJECTED, ClaimStatus.INDEMNIFIED, ClaimStatus.CLOSED);
 
     private final ClaimStatisticsRepository repository;
     private final Clock clock;
@@ -46,7 +48,7 @@ public class ClaimStatisticsService {
         List<StatusCount> byStatus = completeStatuses(repository.countByStatus(fromInstant, toInstant));
         long total = byStatus.stream().mapToLong(StatusCount::count).sum();
         long open = byStatus.stream()
-                .filter(count -> !CLOSED_STATUSES.contains(count.status()))
+                .filter(count -> !SETTLED_STATUSES.contains(count.status()))
                 .mapToLong(StatusCount::count)
                 .sum();
         var decisions = repository.decisionFigures(fromInstant, toInstant);

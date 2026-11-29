@@ -92,6 +92,21 @@ class ClaimDeclarationIT extends AbstractIntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void malformedRequestsGetAFrenchProblemDetail() throws Exception {
+        String token = fixtures.bearer(fixtures.policyholder());
+
+        mockMvc.perform(get("/api/claims/abc").header(HttpHeaders.AUTHORIZATION, token))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Valeur invalide pour le paramètre « claimId »."));
+        mockMvc.perform(post("/api/claims")
+                        .header(HttpHeaders.AUTHORIZATION, token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"type\": \"EARTHQUAKE\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Requête invalide"));
+    }
+
     static String declaration(long contractId, String type, LocalDate incidentDate) {
         return """
                 {

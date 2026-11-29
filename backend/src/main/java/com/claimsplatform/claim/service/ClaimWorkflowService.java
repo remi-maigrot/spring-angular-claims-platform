@@ -82,10 +82,6 @@ public class ClaimWorkflowService {
         loadAssigned(claimId, handler).close(actor(handler), comment, clock.instant());
     }
 
-    public BigDecimal secondApprovalThreshold() {
-        return properties.secondApprovalThreshold();
-    }
-
     private Claim loadAssigned(long claimId, AuthenticatedUser handler) {
         Claim claim = accessService.loadForRead(claimId, handler);
         if (!claim.isAssignedTo(handler.id())) {

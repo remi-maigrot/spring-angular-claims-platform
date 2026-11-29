@@ -30,7 +30,6 @@ public record ClaimDetailResponse(
         List<DocumentResponse> documents,
         Set<ClaimAction> allowedActions) {
 
-    /** Amounts set by the handler; the indemnity is the assessed damage net of deductible, capped by the ceiling. */
     public record Decision(
             BigDecimal assessedAmount,
             BigDecimal indemnityAmount,

@@ -9,6 +9,7 @@ import com.claimsplatform.claim.web.ClaimSearchParams.Assignment;
 import com.claimsplatform.common.web.PageResponse;
 import com.claimsplatform.common.web.SortWhitelist;
 import com.claimsplatform.security.AuthenticatedUser;
+import com.claimsplatform.user.domain.Role;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -88,7 +89,8 @@ public class ClaimController {
                     Pageable pageable,
             AuthenticatedUser user) {
         var page = queryService.search(user, toCriteria(params, user), SortWhitelist.check(pageable, SORTABLE));
-        return PageResponse.of(page, claimMapper::toSummary);
+        boolean internalView = user.is(Role.CLAIMS_HANDLER);
+        return PageResponse.of(page, claim -> claimMapper.toSummary(claim, internalView));
     }
 
     @GetMapping("/{claimId}")

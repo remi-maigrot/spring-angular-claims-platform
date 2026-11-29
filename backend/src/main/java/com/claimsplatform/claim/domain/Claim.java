@@ -342,10 +342,6 @@ public class Claim {
         return documentsReminderSentAt;
     }
 
-    public long getVersion() {
-        return version;
-    }
-
     public List<ClaimStatusChange> getStatusHistory() {
         return Collections.unmodifiableList(statusHistory);
     }
